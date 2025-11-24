@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Radio Hits Brasil — Player</title>
+  <style>
+    :root{ --bg:#0b1220; --card:#0f1724; --accent:#7dd3fc; --muted:#94a3b8; --glass:rgba(255,255,255,0.04); --radius:14px; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial; }
+    body{background: linear-gradient(180deg,#07101a 0%, #0b1220 100%); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; color:#e6eef8}
+
+    .player{ width:100%; max-width:540px; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:var(--radius); box-shadow:0 8px 30px rgba(2,6,23,0.6); padding:18px; display:grid; grid-template-columns:1fr 120px; gap:16px; align-items:center; border:1px solid rgba(255,255,255,0.03);}
+
+    .brand{display:flex; gap:14px; align-items:center}
+    .logo{width:72px; height:72px; border-radius:12px; background:linear-gradient(135deg,#0b1220,#071227); display:flex; align-items:center; justify-content:center; color:var(--accent); font-weight:700; font-size:18px; border:1px solid rgba(255,255,255,0.03)}
+    .meta h1{margin:0; font-size:18px; letter-spacing:0.6px}
+    .meta p{margin:0; color:var(--muted); font-size:13px}
+
+    .controls{display:flex; flex-direction:column; gap:10px}
+    .big-controls{display:flex; gap:10px; align-items:center}
+
+    .btn{background:var(--glass); border:none; padding:10px 14px; border-radius:12px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; color:inherit; transition:transform .12s ease, background .12s ease}
+    .btn:active{transform:scale(.98)}
+    .play{background:linear-gradient(90deg, rgba(125,211,252,0.12), rgba(125,211,252,0.06)); border:1px solid rgba(125,211,252,0.12); color:var(--accent); font-weight:600}
+
+    .tag{font-size:12px; color:var(--muted); background:rgba(255,255,255,0.02); padding:6px 8px; border-radius:8px}
+
+    .progress-wrap{display:flex; align-items:center; gap:12px}
+    .time{width:40px; text-align:center; font-size:12px; color:var(--muted)}
+    .progress{flex:1; height:8px; background: rgba(255,255,255,0.03); border-radius:99px; position:relative; overflow:hidden}
+    .progress > i{position:absolute; left:0; top:0; bottom:0; width:0%; background:linear-gradient(90deg,var(--accent), #60a5fa); border-radius:inherit}
+
+    .right-column{display:flex; flex-direction:column; gap:12px; align-items:flex-end}
+    .wave{width:100%; height:48px; display:flex; align-items:center; justify-content:center}
+
+    .nowplaying{font-size:14px; color:var(--accent); font-weight:600}
+
+    @media (max-width:560px){ .player{grid-template-columns:1fr;} .right-column{align-items:stretch} }
+  </style>
+</head>
+<body>
+  <div class="player" role="region" aria-label="Player da Radio Hits Brasil">
+    <div>
+      <div class="brand">
+        <div class="logo">RH</div>
+        <div class="meta">
+          <h1>Radio Hits Brasil</h1>
+          <p class="small">No ritmo que você gosta</p>
+          <div class="nowplaying" id="nowplaying">🎵 Música ao vivo</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="big-controls">
+          <button class="btn play" id="playBtn" title="Tocar / Pausar">
+            <svg id="iconPlay" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <span id="playLabel">Tocar</span>
+          </button>
+
+          <button class="btn" id="muteBtn" title="Silenciar">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path></svg>
+          </button>
+
+          <div class="tag" id="status">Offline</div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="time" id="curTime">--:--</div>
+          <div class="progress" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+          <div class="time" id="durTime">--:--</div>
+        </div>
+
+        <div style="display:flex; gap:10px; align-items:center">
+          <input type="range" id="vol" min="0" max="1" step="0.01" value="1" style="width:140px">
+          <a class="btn" id="openSite" href="#" target="_blank" title="Abrir site">Site</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-column">
+      <div class="wave" aria-hidden="true">
+        <svg width="110" height="48" viewBox="0 0 110 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="6" y="12" width="6" height="24" rx="3" fill="rgba(125,211,252,0.18)" />
+          <rect x="20" y="8" width="6" height="28" rx="3" fill="rgba(96,165,250,0.22)" />
+          <rect x="34" y="4" width="6" height="32" rx="3" fill="rgba(96,165,250,0.28)" />
+          <rect x="48" y="10" width="6" height="26" rx="3" fill="rgba(125,211,252,0.14)" />
+          <rect x="62" y="6" width="6" height="30" rx="3" fill="rgba(96,165,250,0.22)" />
+          <rect x="76" y="14" width="6" height="22" rx="3" fill="rgba(125,211,252,0.1)" />
+        </svg>
+      </div>
+
+      <div style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+        <div class="tag small">Ouça agora</div>
+        <div style="display:flex; gap:8px; align-items:center; color:var(--muted)">
+          <div style="font-size:12px">Ouvintes:</div>
+          <div id="listeners" class="tag">—</div>
+        </div>
+      </div>
+      <div style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:8px;">
+        <div style="display:flex; gap:8px; align-items:center; color:var(--muted)">
+          <div style="font-size:12px">DJ:</div>
+          <div id="djName" class="tag">—</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; color:var(--muted)">
+          <div style="font-size:12px">Próx:</div>
+          <div id="nextTrack" class="tag">—</div>
+        </div>
+      </div>
+    </div>
+      </div>
+    </div>
+
+    <!-- Hidden audio element (uses the stream you provided) -->
+    <audio id="audio" preload="none">
+      <source src="https://ssl.voxcast.com.br:6828/1/" type="audio/mpeg">
+      Seu navegador não suporta áudio.
+    </audio>
+
+  </div>
+
+  <script>
+    const audio = document.getElementById('audio');
+    const playBtn = document.getElementById('playBtn');
+    const playLabel = document.getElementById('playLabel');
+    const iconPlay = document.getElementById('iconPlay');
+    const muteBtn = document.getElementById('muteBtn');
+    const vol = document.getElementById('vol');
+    const status = document.getElementById('status');
+    const progress = document.querySelector('#progress > i');
+    const progressWrap = document.getElementById('progress');
+    const nowplaying = document.getElementById('nowplaying');
+    const listeners = document.getElementById('listeners');
+
+    let isPlaying = false;
+
+    function formatTime(s){ if (!isFinite(s)) return '--:--'; const m = Math.floor(s/60).toString().padStart(2,'0'); const sec = Math.floor(s%60).toString().padStart(2,'0'); return `${m}:${sec}`; }
+
+    playBtn.addEventListener('click', async ()=>{
+      if (!isPlaying){
+        try{
+          await audio.play();
+          isPlaying = true;
+          playLabel.textContent = 'Pausar';
+          iconPlay.innerHTML = '<rect x="6" y="5" width="4" height="14" rx="1.2"></rect><rect x="14" y="5" width="4" height="14" rx="1.2"></rect>';
+          status.textContent = 'Ao vivo';
+        }catch(e){ console.error('Erro ao tocar:', e); status.textContent = 'Erro'; }
+      }else{
+        audio.pause();
+        isPlaying = false;
+        playLabel.textContent = 'Tocar';
+        iconPlay.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+        status.textContent = 'Pausado';
+      }
+    });
+
+    muteBtn.addEventListener('click', ()=>{ audio.muted = !audio.muted; muteBtn.style.opacity = audio.muted ? 0.6 : 1; });
+    vol.addEventListener('input', e=>{ audio.volume = parseFloat(e.target.value); });
+
+    audio.addEventListener('playing', ()=>{ status.textContent = 'Ao vivo'; });
+    audio.addEventListener('pause', ()=>{ if (!audio.error) status.textContent = 'Pausado'; });
+    audio.addEventListener('error', ()=>{ status.textContent = 'Offline'; });
+
+    audio.addEventListener('timeupdate', ()=>{
+      const cur = audio.currentTime || 0;
+      const dur = audio.duration || 0;
+      document.getElementById('curTime').textContent = formatTime(cur);
+      document.getElementById('durTime').textContent = isFinite(dur) && dur>0 ? formatTime(dur) : '--:--';
+      if (isFinite(dur) && dur>0){ const pct = (cur/dur)*100; progress.style.width = pct + '%'; } else { const t = Date.now()/800; const w = 10 + (Math.abs(Math.sin(t)) * 30); progress.style.width = w + '%'; }
+    });
+
+    progressWrap.parentElement.addEventListener('click', (e)=>{ const rect = progressWrap.getBoundingClientRect(); const x = e.clientX - rect.left; const pct = x / rect.width; if (isFinite(audio.duration) && audio.duration>0){ audio.currentTime = pct * audio.duration; } });
+
+    // fetch now-playing and listener count via CORS proxy (no mixed-content issues)
+    const PANEL_JSON = 'https://corsproxy.io/?http://m.painelvox.xyz/api/NjgyOCsx';
+    async function fetchPanel(){
+      try{
+        const res = await fetch('https://corsproxy.io/?http://m.painelvox.xyz/api/NjgyOCsx', {cache:'no-store'});
+        const text = await res.text();
+        const parser = new DOMParser();
+        const xml = parser.parseFromString(text, 'text/xml');
+        const get = tag => xml.getElementsByTagName(tag)[0]?.textContent || '';
+        const musica = get('musica_atual') || get('titulo');
+        const ouvintes = get('ouvintes_conectados');
+        const dj = get('porta_dj');
+        const proxima = get('proxima_musica');
+
+        nowplaying.textContent = musica ? `🎵 ${musica}` : '🎵 Música ao vivo';
+        listeners.textContent = ouvintes || '—';
+        document.getElementById('djName').textContent = dj || '—';
+        document.getElementById('nextTrack').textContent = proxima || '—';
+      }catch(err){ console.warn('panel fetch failed', err); }
+    }
+    fetchPanel(); setInterval(fetchPanel, 10000);(fetchPanel, 10000);
+  </script>
+</body>
+</html>
